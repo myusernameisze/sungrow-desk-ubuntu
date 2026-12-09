@@ -1,0 +1,10 @@
+"""Presentation only: signed measurements and original catalog remain unchanged."""
+def fields(*items):return [(label,k if k.startswith('uid_') else 'sg_'+k) for label,k in items]
+SPECS={
+ 'Production':('PV ARRAY','sg_total_dc_power','Total DC power',[(f'MPPT {i}',fields(('Power',f'mppt{i}_power'),('Voltage',f'mppt{i}_voltage'),('Current',f'mppt{i}_current'))) for i in (1,2)]),
+ 'Battery':('STORAGE','sg_battery_level','State of charge reported by inverter',[('Bank status',fields(('Capacity','uid_battery_capacity_high_precision'),('Health','battery_state_of_health'),('Temperature','battery_temperature'))),('Electrical exchange',fields(('Net power','battery_power'),('Voltage','battery_voltage'),('Current','battery_current')))]),
+ 'Grid & Home':('INSTANTANEOUS LOAD','sg_load_power','Home load power',[('Grid exchange',fields(('Import','import_power'),('Export','export_power'),('Meter','meter_active_power'))),('Grid quality',fields(('Voltage','phase_a_voltage'),('Frequency','grid_frequency'),('Power factor','power_factor')))]),
+ 'Technical':('INVERTER IDENTITY','sg_device_type','Detected model',[('Operation',fields(('State','inverter_state'),('Temperature','inverter_temperature'),('Rated output','inverter_rated_output'))),('Installed versions',fields(('Inverter','inverter_firmware_version'),('Communication','communication_module_firmware_version'),('Protocol','protocol_version')))]),
+ 'Settings':('ENERGY MANAGEMENT','sg_ems_mode_selection_raw','EMS mode · read-only',[('Charge window',fields(('Minimum','uid_sg_battery_min_soc'),('Maximum','uid_sg_battery_max_soc'),('Backup reserve','battery_reserved_soc_for_backup'))),('Power limits',fields(('Charge','battery_max_charge_power'),('Discharge','battery_max_discharge_power'),('Export limit','export_power_limit')))])}
+def energy_pairs(cat):
+ totals={k.lower():k for k in cat if k.startswith('sg_total_')};return [(s.title,k,totals[k.lower().replace('sg_daily_','sg_total_')]) for k,s in cat.items() if s.tab=='Energy' and k.startswith('sg_daily_')]

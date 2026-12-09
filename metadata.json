@@ -1,0 +1,9 @@
+{
+  "uuid": "sungrow-desk@myusernameisze.github.io",
+  "name": "Sungrow Desk",
+  "description": "Local read-only Modbus TCP telemetry top-bar widget and panel for Sungrow SH series inverters and SBS050 battery packs on Ubuntu.",
+  "version": 1,
+  "version-name": "1.1",
+  "shell-version": ["47", "48", "49", "50", "51"],
+  "url": "https://github.com/myusernameisze/sungrow-desk-ubuntu"
+}

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Extension bundles & builds
+*.shell-extension.zip
+build/
+dist/
+
+# Local configuration
+config.env
+.env
+*.local
+
+# Cache / runtime
+live.json
+history.json
+*.tmp
+
+# OS
+.DS_Store

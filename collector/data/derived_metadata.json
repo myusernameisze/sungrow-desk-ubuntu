@@ -1,0 +1,153 @@
+{
+  "sg_pv_generating": {
+    "name": "PV generating",
+    "unit": null,
+    "dependencies": [
+      "uid_power_flow_status"
+    ]
+  },
+  "sg_battery_charging": {
+    "name": "Battery charging",
+    "unit": null,
+    "dependencies": [
+      "uid_power_flow_status"
+    ]
+  },
+  "sg_battery_discharging": {
+    "name": "Battery discharging",
+    "unit": null,
+    "dependencies": [
+      "uid_power_flow_status"
+    ]
+  },
+  "sg_positive_load_power": {
+    "name": "Positive Load Power",
+    "unit": null,
+    "dependencies": [
+      "uid_power_flow_status"
+    ]
+  },
+  "sg_exporting_power": {
+    "name": "Exporting Power",
+    "unit": null,
+    "dependencies": [
+      "uid_power_flow_status"
+    ]
+  },
+  "sg_importing_power": {
+    "name": "Importing Power",
+    "unit": null,
+    "dependencies": [
+      "uid_power_flow_status"
+    ]
+  },
+  "sg_negative_load_power": {
+    "name": "Negative Load Power",
+    "unit": null,
+    "dependencies": [
+      "uid_power_flow_status"
+    ]
+  },
+  "sg_mppt1_power": {
+    "name": "MPPT1 power",
+    "unit": "W",
+    "dependencies": [
+      "sg_mppt1_voltage",
+      "sg_mppt1_current"
+    ]
+  },
+  "sg_mppt2_power": {
+    "name": "MPPT2 power",
+    "unit": "W",
+    "dependencies": [
+      "sg_mppt2_voltage",
+      "sg_mppt2_current"
+    ]
+  },
+  "sg_phase_a_power": {
+    "name": "Phase A power",
+    "unit": "W",
+    "dependencies": [
+      "sg_phase_a_voltage",
+      "sg_phase_a_current"
+    ]
+  },
+  "sg_inverter_state": {
+    "name": "Sungrow inverter state",
+    "unit": null,
+    "dependencies": [
+      "uid_sg_running_state_raw"
+    ]
+  },
+  "sg_device_type": {
+    "name": "Sungrow device type",
+    "unit": null,
+    "dependencies": [
+      "sg_dev_code"
+    ]
+  },
+  "sg_battery_charging_power_signed": {
+    "name": "Battery charging power signed",
+    "unit": "W",
+    "dependencies": [
+      "sg_battery_power"
+    ]
+  },
+  "sg_battery_charging_power": {
+    "name": "Battery charging power",
+    "unit": "W",
+    "dependencies": [
+      "sg_battery_charging_power_signed"
+    ]
+  },
+  "sg_battery_discharging_power_signed": {
+    "name": "Battery discharging power signed",
+    "unit": "W",
+    "dependencies": [
+      "sg_battery_power"
+    ]
+  },
+  "sg_battery_discharging_power": {
+    "name": "Battery discharging power",
+    "unit": "W",
+    "dependencies": [
+      "sg_battery_discharging_power_signed"
+    ]
+  },
+  "sg_import_power": {
+    "name": "Import power",
+    "unit": "W",
+    "dependencies": [
+      "sg_battery_export_power_raw"
+    ]
+  },
+  "sg_export_power": {
+    "name": "Export power",
+    "unit": "W",
+    "dependencies": [
+      "sg_battery_export_power_raw"
+    ]
+  },
+  "sg_daily_consumed_energy": {
+    "name": "Daily consumed energy",
+    "unit": "kWh",
+    "dependencies": [
+      "sg_daily_pv_generation",
+      "sg_daily_exported_energy",
+      "sg_daily_imported_energy",
+      "sg_daily_battery_charge",
+      "sg_daily_battery_discharge"
+    ]
+  },
+  "sg_total_consumed_energy": {
+    "name": "Total consumed energy",
+    "unit": "kWh",
+    "dependencies": [
+      "sg_total_pv_generation",
+      "sg_total_exported_energy",
+      "sg_total_imported_energy",
+      "sg_total_battery_charge",
+      "sg_total_battery_discharge"
+    ]
+  }
+}
