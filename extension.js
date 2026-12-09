@@ -24,54 +24,59 @@ const DBUS_XML = `
 
 export default class SungrowDeskExtension extends Extension {
     enable() {
-        this._themeManager = new GtkThemeManager();
-        this._service = new SungrowService(this.path);
-        this._service.start();
-
-        this._indicator = new SungrowIndicator(
-            this._service,
-            this._themeManager,
-            () => this.openPreferences()
-        );
-        Main.panel.addToStatusArea(this.uuid, this._indicator, 0, 'right');
-
-        this._dbusImpl = Gio.DBusExportedObject.wrapJSObject(DBUS_XML, {
-            Refresh: () => {
-                this._indicator?.refresh();
-            },
-            Toggle: () => {
-                this._indicator?.toggle();
-            },
-            Status: () => {
-                const snap = this._service ? this._service.getSnapshot() : {};
-                const nowSec = Math.floor(Date.now() / 1000);
-                const statusInfo = Model.overallStatus(snap, nowSec);
-                return JSON.stringify({
-                    version: Model.VERSION,
-                    ok: statusInfo.ok,
-                    status: statusInfo.text,
-                    updated: snap.updated || 0,
-                    keys: snap.values ? Object.keys(snap.values).length : 0,
-                    opened: Boolean(this._indicator?.menu?.isOpen),
-                    gtkTheme: this._themeManager ? this._themeManager.getPalette().themeName : '',
-                });
-            },
-        });
-
         try {
-            this._dbusImpl.export(Gio.DBus.session, DBUS_PATH);
-        } catch (e) {
-            console.warn(`SungrowDesk failed exporting D-Bus object: ${e.message}`);
-        }
+            this._themeManager = new GtkThemeManager();
+            this._service = new SungrowService(this.path);
+            this._service.start();
 
-        this._dbusNameId = Gio.bus_own_name(
-            Gio.BusType.SESSION,
-            DBUS_NAME,
-            Gio.BusNameOwnerFlags.NONE,
-            null,
-            null,
-            null
-        );
+            this._indicator = new SungrowIndicator(
+                this._service,
+                this._themeManager,
+                () => this.openPreferences()
+            );
+            Main.panel.addToStatusArea(this.uuid, this._indicator, 0, 'right');
+
+            this._dbusImpl = Gio.DBusExportedObject.wrapJSObject(DBUS_XML, {
+                Refresh: () => {
+                    this._indicator?.refresh();
+                },
+                Toggle: () => {
+                    this._indicator?.toggle();
+                },
+                Status: () => {
+                    const snap = this._service ? this._service.getSnapshot() : {};
+                    const nowSec = Math.floor(Date.now() / 1000);
+                    const statusInfo = Model.overallStatus(snap, nowSec);
+                    return JSON.stringify({
+                        version: Model.VERSION,
+                        ok: statusInfo.ok,
+                        status: statusInfo.text,
+                        updated: snap.updated || 0,
+                        keys: snap.values ? Object.keys(snap.values).length : 0,
+                        opened: Boolean(this._indicator?.menu?.isOpen),
+                        gtkTheme: this._themeManager ? this._themeManager.getPalette().themeName : '',
+                    });
+                },
+            });
+
+            try {
+                this._dbusImpl.export(Gio.DBus.session, DBUS_PATH);
+            } catch (e) {
+                console.warn(`SungrowDesk failed exporting D-Bus object: ${e.message}`);
+            }
+
+            this._dbusNameId = Gio.bus_own_name(
+                Gio.BusType.SESSION,
+                DBUS_NAME,
+                Gio.BusNameOwnerFlags.NONE,
+                null,
+                null,
+                null
+            );
+        } catch (e) {
+            this.disable();
+            throw e;
+        }
     }
 
     disable() {
