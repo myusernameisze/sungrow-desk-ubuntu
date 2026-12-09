@@ -96,11 +96,11 @@ export default class SungrowDeskPreferences extends ExtensionPreferences {
         portRow.set_value(502);
         connGroup.add(portRow);
 
-        const unitIdRow = Adw.SpinRow.new_with_range(1, 247, 1);
+        const unitIdRow = Adw.SpinRow.new_with_range(0, 247, 1);
         unitIdRow.set_title('Inverter Unit ID');
-        unitIdRow.set_subtitle('Modbus slave ID (default: 1)');
+        unitIdRow.set_subtitle('Modbus slave ID (0 = auto-detect)');
         unitIdRow.set_digits(0);
-        unitIdRow.set_value(1);
+        unitIdRow.set_value(0);
         connGroup.add(unitIdRow);
 
         const sbsUnitsRow = new Adw.EntryRow({
@@ -202,7 +202,8 @@ export default class SungrowDeskPreferences extends ExtensionPreferences {
                 return;
             }
             const port = String(Math.round(portRow.get_value()));
-            const unitId = String(Math.round(unitIdRow.get_value()));
+            const unitNum = Math.round(unitIdRow.get_value());
+            const unitId = unitNum >= 1 && unitNum <= 247 ? String(unitNum) : '';
             queueSet([
                 '--host', host,
                 '--port', port,
@@ -217,7 +218,7 @@ export default class SungrowDeskPreferences extends ExtensionPreferences {
             const parsedPort = parseInt(cfg.port, 10);
             const effectivePort = Number.isFinite(parsedPort) && parsedPort >= 1 && parsedPort <= 65535 ? parsedPort : 502;
             const parsedUnit = parseInt(cfg.unitId, 10);
-            const effectiveUnit = Number.isFinite(parsedUnit) && parsedUnit >= 1 && parsedUnit <= 247 ? parsedUnit : 1;
+            const effectiveUnit = cfg.hasUnitId && Number.isFinite(parsedUnit) && parsedUnit >= 1 && parsedUnit <= 247 ? parsedUnit : 0;
 
             syncing = true;
             try {

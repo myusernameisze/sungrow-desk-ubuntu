@@ -95,5 +95,33 @@ _host = _get('host', 'SUNGROW_HOST', _cli_args, _file_env, '')
 _port = _parse_int(_get('port', 'SUNGROW_PORT', _cli_args, _file_env, '502'), 502, 1, 65535)
 
 HOST = (_host, _port)
+HAS_EXPLICIT_UNIT_ID = (
+    'unit_id' in _cli_args
+    or 'SUNGROW_UNIT_ID' in os.environ
+    or (_file_env.get('SUNGROW_UNIT_ID', '').strip() != '')
+)
+HAS_EXPLICIT_SBS_UNITS = (
+    'sbs_units' in _cli_args
+    or 'SUNGROW_SBS_UNITS' in os.environ
+    or 'SUNGROW_SBS_UNITS' in _file_env
+)
+
 UNIT_ID = _parse_int(_get('unit_id', 'SUNGROW_UNIT_ID', _cli_args, _file_env, '1'), 1, 1, 247)
 SBS_UNITS = _parse_units(_get('sbs_units', 'SUNGROW_SBS_UNITS', _cli_args, _file_env, '5,6,7,8'))
+
+_entry_script = Path(sys.argv[0]).name if sys.argv and sys.argv[0] else ''
+if (
+    _host
+    and (not HAS_EXPLICIT_UNIT_ID or not HAS_EXPLICIT_SBS_UNITS)
+    and '--list' not in EXTRA_ARGS
+    and _entry_script in ('collector.py', 'read_sensors.py', 'sbs.py')
+):
+    try:
+        from .discover import discover_devices
+    except ImportError:
+        from discover import discover_devices
+    _disc_unit, _disc_sbs = discover_devices(_host, _port)
+    if not HAS_EXPLICIT_UNIT_ID and _disc_unit is not None:
+        UNIT_ID = _disc_unit
+    if not HAS_EXPLICIT_SBS_UNITS and _disc_sbs is not None:
+        SBS_UNITS = _disc_sbs

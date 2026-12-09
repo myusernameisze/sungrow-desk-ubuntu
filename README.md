@@ -17,7 +17,7 @@ Fully local: no cloud connection and no external Python dependencies. Automatica
   5. **`Bank`** — Combined battery bank SoC, capacity, SoH, temperature, voltage, current, and power.
   6. **`Grid`** — Home load, grid import/export, meter active power, phase voltage, grid frequency, and power factor.
   7. **`Energy`** — Cumulative `Today` / `Lifetime` Cairo energy flow diagrams (PV allocation, home supply mix, self-sufficiency, self-consumption, and net grid balance).
-  8. **`Settings`** — In-panel IP/Port editor, `Fast polling while open (500 ms)` toggle, individual GNOME Shell notification toggles (**Fault/derating**, **Off-grid/blackout**, **Low battery**), and read-only Inverter + EMS details.
+  8. **`Settings`** — In-panel IP/Port/ID (`Auto` or explicit Unit ID) editor, `Fast polling while open (500 ms)` toggle, individual GNOME Shell notification toggles (**Fault/derating**, **Off-grid/blackout**, **Low battery**), and read-only Inverter + EMS details.
 - **Keyboard shortcuts** (when the panel is open):
   - `1`–`8`: switch directly to tabs 1–8
   - `h` / `l`: switch to previous / next tab
@@ -122,18 +122,18 @@ Log in with the local admin/installer account (check your dongle manual or insta
 
 ### 4. Test Connectivity
 
-Replace `192.0.2.10` with your inverter's LAN IP (and `1` with your Unit ID if different):
+Replace `192.0.2.10` with your inverter's LAN IP (`--unit-id` is auto-detected from WiNet-S / Modbus when omitted):
 
 ```bash
 # Verify TCP port 502 is open
 nc -zv -w 3 192.0.2.10 502
 
-# Test reading two registers (device code and DC power)
+# Test reading two registers (device code and DC power; auto-discovers Unit ID)
 python3 -B ~/.local/share/gnome-shell/extensions/sungrow-desk@myusernameisze.github.io/collector/data/read_sensors.py \
-  --host 192.0.2.10 --unit-id 1 sg_dev_code sg_total_dc_power
+  --host 192.0.2.10 sg_dev_code sg_total_dc_power
 ```
 
-If `nc` succeeds but `read_sensors.py` times out or returns a Modbus exception, check `--unit-id` against the WiNet-S device list.
+If `nc` succeeds but `read_sensors.py` times out or returns a Modbus exception, pass `--unit-id <ID>` explicitly using the value from the WiNet-S device list.
 
 ---
 
@@ -164,16 +164,14 @@ To build the `.shell-extension.zip` archive in `dist/` without installing:
 
 Configure Sungrow Desk using any of these synchronized interfaces (all persist to `~/.config/sungrow-desk/config.env` with `0600` permissions):
 
-1. **In-panel `Settings` tab** (open the top-bar widget and press `8`): enter your inverter **IP** and **Port** (`502`), click **Save**, and toggle **Fast polling while open (500 ms)** or desktop notifications (**Fault/derating**, **Off-grid/blackout**, **Low battery**).
-2. **GNOME Extensions Preferences**: run `gnome-extensions prefs sungrow-desk@myusernameisze.github.io` (or open Preferences from the Extensions app) to configure **Inverter IP / Host**, **Modbus TCP Port**, **Inverter Unit ID**, **SBS050 Battery Unit IDs**, fast polling, and notifications in a Libadwaita window.
+1. **In-panel `Settings` tab** (open the top-bar widget and press `8`): enter your inverter **IP**, **Port** (`502`), and optional **ID** (leave empty/`Auto` to auto-detect), click **Save**, and toggle **Fast polling while open (500 ms)** or desktop notifications (**Fault/derating**, **Off-grid/blackout**, **Low battery**).
+2. **GNOME Extensions Preferences**: run `gnome-extensions prefs sungrow-desk@myusernameisze.github.io` (or open Preferences from the Extensions app) to configure **Inverter IP / Host**, **Modbus TCP Port**, **Inverter Unit ID** (`0` = auto-detect), **SBS050 Battery Unit IDs**, fast polling, and notifications in a Libadwaita window.
 3. **CLI (`ctl.py set`)**:
 
 ```bash
 python3 -B ~/.local/share/gnome-shell/extensions/sungrow-desk@myusernameisze.github.io/collector/ctl.py set \
   --host 192.0.2.10 \
-  --port 502 \
-  --unit-id 1 \
-  --sbs-units 5,6,7,8
+  --port 502
 ```
 
 4. **Config file (`~/.config/sungrow-desk/config.env`)**:
@@ -181,15 +179,15 @@ python3 -B ~/.local/share/gnome-shell/extensions/sungrow-desk@myusernameisze.git
 ```ini
 SUNGROW_HOST=192.0.2.10
 SUNGROW_PORT=502
-SUNGROW_UNIT_ID=1
-SUNGROW_SBS_UNITS=5,6,7,8
+# SUNGROW_UNIT_ID=       # omit or leave empty to auto-detect from WiNet-S / Modbus
+# SUNGROW_SBS_UNITS=     # omit to auto-detect from WiNet-S, or set empty to disable
 SUNGROW_FAST_POLLING=1
 SUNGROW_NOTIFY_FAULT=1
 SUNGROW_NOTIFY_OFFGRID=1
 SUNGROW_NOTIFY_LOW_BATTERY=1
 ```
 
-> If you do not have **SBS050-V11** battery packs, leave `SBS050 Battery Unit IDs` empty in Preferences (or pass `--sbs-units ""`). The `Batt` tab and module grid hide automatically when no SBS modules are active.
+> `SUNGROW_UNIT_ID` and `SUNGROW_SBS_UNITS` are auto-detected from WiNet-S (or Modbus `FC04` probe for the inverter Unit ID) by default when omitted or when `SUNGROW_UNIT_ID` is left empty (`Auto`). If you do not have **SBS050-V11** battery packs and want to skip SBS polling explicitly, leave `SBS050 Battery Unit IDs` empty in Preferences (or pass `--sbs-units ""`). The `Batt` tab and module grid hide automatically when no SBS modules are active.
 
 ---
 
